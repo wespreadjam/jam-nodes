@@ -13,7 +13,7 @@
   "dependencies": {
     "@jam-nodes/core": "*",
     "@jam-nodes/nodes": "*",
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "3.9.1",
     "@radix-ui/react-slot": "^1.1.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",

@@ -7,8 +7,7 @@ export const googleSheetsUpdateNode = defineNode<UpdateInput, UpdateOutput>({
     type: 'googleSheetsUpdate',
     name: 'Update Google Sheet',
     description: 'Update a row in a sheet',
-
-
+    category: 'integration',
     inputSchema: updateInputSchema,
     outputSchema: updateOutputSchema,
 
