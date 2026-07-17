@@ -84,6 +84,10 @@ export interface NodeCredentials {
     refreshToken: string
     expiresAt: number
   }
+  /** Slack Bot API credentials */
+  slack?: {
+    accessToken: string
+  }
 }
 
 /**
@@ -207,9 +211,9 @@ export interface NodeDefinition<
   TOutput = unknown,
 > extends NodeMetadata {
   /** Zod schema for validating input */
-  inputSchema: z.ZodSchema<TInput>
+  inputSchema: z.ZodType<TInput, z.ZodTypeDef, any>
   /** Zod schema for validating output */
-  outputSchema: z.ZodSchema<TOutput>
+  outputSchema: z.ZodType<TOutput, z.ZodTypeDef, any>
   /** Executor function */
   executor: NodeExecutor<TInput, TOutput>
 }
