@@ -4,7 +4,7 @@ export {
   SocialKeywordGeneratorOutputSchema,
   type SocialKeywordGeneratorInput,
   type SocialKeywordGeneratorOutput,
-} from './keyword-generator.js';
+} from "./keyword-generator.js";
 
 export {
   draftEmailsNode,
@@ -16,7 +16,7 @@ export {
   type DraftEmailsOutput,
   type DraftEmailInfo,
   type Contact,
-} from './draft-emails.js';
+} from "./draft-emails.js";
 
 export {
   socialAiAnalyzeNode,
@@ -26,4 +26,12 @@ export {
   type SocialAiAnalyzeOutput,
   type SocialPost,
   type AnalyzedPost,
-} from './analyze-posts.js';
+} from "./analyze-posts.js";
+
+export {
+  multiChannelCampaignNode,
+  MultiChannelCampaignInputSchema,
+  MultiChannelCampaignOutputSchema,
+  type MultiChannelCampaignInput,
+  type MultiChannelCampaignOutput,
+} from "./multi-channel-campaign.js";
