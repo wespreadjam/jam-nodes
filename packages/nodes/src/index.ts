@@ -14,7 +14,7 @@ export {
   DelayOutputSchema,
   WebhookTriggerInputSchema,
   WebhookTriggerOutputSchema,
-} from './logic/index.js'
+} from "./logic/index.js";
 
 export type {
   ConditionalInput,
@@ -27,7 +27,7 @@ export type {
   DelayOutput,
   WebhookTriggerInput,
   WebhookTriggerOutput,
-} from './logic/index.js'
+} from "./logic/index.js";
 
 // Transform nodes
 export {
@@ -42,7 +42,7 @@ export {
   SortInputSchema,
   SortOutputSchema,
   SortDirectionSchema,
-} from './transform/index.js'
+} from "./transform/index.js";
 
 export type {
   MapInput,
@@ -53,7 +53,7 @@ export type {
   SortInput,
   SortOutput,
   SortDirection,
-} from './transform/index.js'
+} from "./transform/index.js";
 
 // Example nodes
 export {
@@ -64,7 +64,7 @@ export {
   breadNode,
   BreadInputSchema,
   BreadOutputSchema,
-} from './examples/index.js'
+} from "./examples/index.js";
 
 export type {
   HttpRequestInput,
@@ -72,7 +72,7 @@ export type {
   HttpMethod,
   BreadInput,
   BreadOutput,
-} from './examples/index.js'
+} from "./examples/index.js";
 
 // Integration nodes
 export {
@@ -196,7 +196,7 @@ export {
   readOutputSchema,
   updateInputSchema,
   updateOutputSchema,
-} from './integrations/index.js'
+} from "./integrations/index.js";
 
 export type {
   RedditMonitorInput,
@@ -276,7 +276,7 @@ export type {
   ReadOutput,
   UpdateInput,
   UpdateOutput,
-} from './integrations/index.js'
+} from "./integrations/index.js";
 
 // AI nodes
 export {
@@ -291,7 +291,7 @@ export {
   socialAiAnalyzeNode,
   SocialAiAnalyzeInputSchema,
   SocialAiAnalyzeOutputSchema,
-} from './ai/index.js'
+} from "./ai/index.js";
 
 export type {
   SocialKeywordGeneratorInput,
@@ -304,15 +304,15 @@ export type {
   SocialAiAnalyzeOutput,
   SocialPost,
   AnalyzedPost,
-} from './ai/index.js'
+} from "./ai/index.js";
 
 // All nodes as a collection
-import { conditionalNode } from './logic/index.js'
-import { endNode } from './logic/index.js'
-import { delayNode } from './logic/index.js'
-import { webhookTriggerNode } from './logic/index.js'
-import { mapNode, filterNode, sortNode } from './transform/index.js'
-import { httpRequestNode, breadNode } from './examples/index.js'
+import { conditionalNode } from "./logic/index.js";
+import { endNode } from "./logic/index.js";
+import { delayNode } from "./logic/index.js";
+import { webhookTriggerNode } from "./logic/index.js";
+import { mapNode, filterNode, sortNode } from "./transform/index.js";
+import { httpRequestNode, breadNode } from "./examples/index.js";
 import {
   redditMonitorNode,
   twitterMonitorNode,
@@ -348,12 +348,13 @@ import {
   googleSheetsClearNode,
   googleSheetsReadNode,
   googleSheetsUpdateNode,
-} from './integrations/index.js'
+} from "./integrations/index.js";
 import {
   socialKeywordGeneratorNode,
   draftEmailsNode,
   socialAiAnalyzeNode,
-} from './ai/index.js'
+  multiChannelCampaignNode,
+} from "./ai/index.js";
 
 /**
  * All built-in nodes as an array for easy registration
@@ -411,4 +412,5 @@ export const builtInNodes = [
   socialKeywordGeneratorNode,
   draftEmailsNode,
   socialAiAnalyzeNode,
-]
+  multiChannelCampaignNode,
+];
