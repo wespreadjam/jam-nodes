@@ -32,5 +32,7 @@ export const twitterCredential = defineOAuth2Credential({
     consumerSecret: z.string().optional(),
     accessTokenSecret: z.string().optional(),
     bearerToken: z.string().optional(),
+    twitterApiIoKey: z.string().optional(),
+    xquikApiKey: z.string().optional(),
   }),
 });

@@ -30,6 +30,8 @@ export interface NodeCredentials {
     bearerToken?: string
     /** TwitterAPI.io API key (third-party, simpler) */
     twitterApiIoKey?: string
+    /** Xquik API key for read-only X/Twitter search */
+    xquikApiKey?: string
     /** OAuth 1.0a Consumer Key (API Key) */
     consumerKey?: string
     /** OAuth 1.0a Consumer Secret (API Secret) */

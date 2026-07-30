@@ -117,6 +117,7 @@ export const CREDENTIAL_SCHEMAS: Record<
     { name: 'clientId', label: 'Client ID', type: 'text' },
     { name: 'clientSecret', label: 'Client Secret', type: 'password' },
     { name: 'twitterApiIoKey', label: 'TwitterAPI.io Key', type: 'password' },
+    { name: 'xquikApiKey', label: 'Xquik API Key', type: 'password' },
   ],
   linkedin: [{ name: 'accessToken', label: 'Access Token', type: 'password' }],
   reddit: [

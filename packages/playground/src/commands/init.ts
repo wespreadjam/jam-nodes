@@ -23,6 +23,8 @@ const ENV_TEMPLATE = `# jam-nodes Playground Configuration
 
 # Twitter/X (Social Monitoring)
 # JAM_TWITTER_BEARER_TOKEN=your_bearer_token_here
+# JAM_TWITTERAPI_IO_KEY=your_twitterapi_io_key_here
+# JAM_XQUIK_API_KEY=your_xquik_api_key_here
 
 # Reddit (Social Monitoring)
 # JAM_REDDIT_CLIENT_ID=your_client_id_here

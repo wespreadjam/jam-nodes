@@ -32,6 +32,8 @@ const CREDENTIAL_SCHEMAS: Record<
     { name: 'accessToken', message: 'Twitter Access Token:', type: 'password' },
     { name: 'accessTokenSecret', message: 'Twitter Access Token Secret:', type: 'password' },
     { name: 'bearerToken', message: 'Twitter Bearer Token (optional, read-only):', type: 'password' },
+    { name: 'twitterApiIoKey', message: 'TwitterAPI.io API Key (optional):', type: 'password' },
+    { name: 'xquikApiKey', message: 'Xquik API Key (optional):', type: 'password' },
     { name: 'clientId', message: 'Twitter Client ID (OAuth2, optional):', type: 'input' },
     { name: 'clientSecret', message: 'Twitter Client Secret (OAuth2, optional):', type: 'password' },
   ],

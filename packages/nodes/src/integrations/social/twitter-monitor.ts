@@ -7,6 +7,10 @@ import { fetchWithRetry } from '../../utils/http.js';
 // =============================================================================
 
 const TWITTERAPI_BASE_URL = 'https://api.twitterapi.io';
+const XQUIK_BASE_URL = 'https://xquik.com/api/v1';
+const XQUIK_API_CONTRACT = '2026-04-29';
+
+type TwitterSearchProvider = 'auto' | 'twitterapi_io' | 'xquik';
 
 // =============================================================================
 // Types
@@ -51,6 +55,33 @@ interface TwitterApiSearchResponse {
   next_cursor: string;
 }
 
+interface XquikTweet {
+  id: string;
+  url?: string;
+  text: string;
+  retweetCount?: number;
+  replyCount?: number;
+  likeCount?: number;
+  quoteCount?: number;
+  viewCount?: number;
+  createdAt?: string;
+  author?: {
+    id?: string;
+    username?: string;
+    userName?: string;
+    name?: string;
+    followers?: number;
+    isVerified?: boolean;
+    verified?: boolean;
+  };
+}
+
+interface XquikSearchResponse {
+  tweets?: XquikTweet[];
+  has_next_page?: boolean;
+  next_cursor?: string;
+}
+
 /**
  * Twitter/X post in unified social format
  */
@@ -85,10 +116,14 @@ export const TwitterMonitorInputSchema = z.object({
   minLikes: z.number().optional(),
   /** Maximum number of results */
   maxResults: z.number().optional().default(50),
+  /** Cursor returned by a previous search */
+  cursor: z.string().min(1).optional(),
   /** Language filter (e.g., 'en') */
   lang: z.string().optional(),
   /** Search tweets from last N days */
   sinceDays: z.number().optional(),
+  /** Search provider to use */
+  apiProvider: z.enum(['auto', 'twitterapi_io', 'xquik']).optional().default('auto'),
 });
 
 export type TwitterMonitorInput = z.infer<typeof TwitterMonitorInputSchema>;
@@ -166,11 +201,15 @@ function buildTwitterSearchQuery(
 async function searchTwitter(
   apiKey: string,
   query: string,
-  queryType: 'Latest' | 'Top' = 'Latest'
+  queryType: 'Latest' | 'Top' = 'Latest',
+  cursor?: string
 ): Promise<TwitterApiSearchResponse> {
   const url = new URL(`${TWITTERAPI_BASE_URL}/twitter/tweet/advanced_search`);
   url.searchParams.set('query', query);
   url.searchParams.set('queryType', queryType);
+  if (cursor) {
+    url.searchParams.set('cursor', cursor);
+  }
 
   const response = await fetchWithRetry(
     url.toString(),
@@ -191,6 +230,122 @@ async function searchTwitter(
   return response.json() as Promise<TwitterApiSearchResponse>;
 }
 
+async function searchXquik(
+  apiKey: string,
+  query: string,
+  queryType: 'Latest' | 'Top',
+  limit: number,
+  cursor?: string
+): Promise<XquikSearchResponse> {
+  const url = new URL(`${XQUIK_BASE_URL}/x/tweets/search`);
+  url.searchParams.set('q', query);
+  url.searchParams.set('queryType', queryType);
+  url.searchParams.set('limit', String(limit));
+  if (cursor) {
+    url.searchParams.set('cursor', cursor);
+  }
+
+  const response = await fetchWithRetry(
+    url.toString(),
+    {
+      method: 'GET',
+      headers: {
+        'x-api-key': apiKey,
+        'xquik-api-contract': XQUIK_API_CONTRACT,
+      },
+    },
+    { maxRetries: 3, backoffMs: 1000, timeoutMs: 30000 }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Xquik API error: ${response.status} - ${errorText}`);
+  }
+
+  return response.json() as Promise<XquikSearchResponse>;
+}
+
+function getSearchProvider(
+  inputProvider: TwitterSearchProvider,
+  credentials: {
+    twitterApiIoKey?: string;
+    xquikApiKey?: string;
+  } = {}
+): { provider: Exclude<TwitterSearchProvider, 'auto'>; apiKey: string } | { error: string } {
+  if (inputProvider === 'twitterapi_io') {
+    if (!credentials.twitterApiIoKey) {
+      return {
+        error: 'TwitterAPI.io key not configured. Please provide context.credentials.twitter.twitterApiIoKey.',
+      };
+    }
+    return { provider: 'twitterapi_io', apiKey: credentials.twitterApiIoKey };
+  }
+
+  if (inputProvider === 'xquik') {
+    if (!credentials.xquikApiKey) {
+      return {
+        error: 'Xquik API key not configured. Please provide context.credentials.twitter.xquikApiKey.',
+      };
+    }
+    return { provider: 'xquik', apiKey: credentials.xquikApiKey };
+  }
+
+  if (credentials.twitterApiIoKey) {
+    return { provider: 'twitterapi_io', apiKey: credentials.twitterApiIoKey };
+  }
+
+  if (credentials.xquikApiKey) {
+    return { provider: 'xquik', apiKey: credentials.xquikApiKey };
+  }
+
+  return {
+    error: 'Twitter search key not configured. Provide context.credentials.twitter.twitterApiIoKey or context.credentials.twitter.xquikApiKey.',
+  };
+}
+
+function normalizeTwitterApiPost(tweet: TwitterApiTweet): TwitterPost {
+  return {
+    id: tweet.id,
+    platform: 'twitter',
+    url: tweet.url,
+    text: tweet.text,
+    authorName: tweet.author.name,
+    authorHandle: tweet.author.userName,
+    authorUrl: `https://twitter.com/${tweet.author.userName}`,
+    authorFollowers: tweet.author.followers,
+    engagement: {
+      likes: tweet.likeCount,
+      comments: tweet.replyCount,
+      shares: tweet.retweetCount,
+      views: tweet.viewCount || 0,
+    },
+    postedAt: tweet.createdAt,
+  };
+}
+
+function normalizeXquikPost(tweet: XquikTweet): TwitterPost {
+  const author = tweet.author || {};
+  const authorHandle = author.username || author.userName || 'unknown';
+
+  return {
+    id: tweet.id,
+    platform: 'twitter',
+    url: tweet.url || `https://x.com/${authorHandle}/status/${tweet.id}`,
+    text: tweet.text,
+    authorName: author.name || authorHandle,
+    authorHandle,
+    authorUrl: authorHandle === 'unknown' ? '' : `https://x.com/${authorHandle}`,
+    authorFollowers: author.followers || 0,
+    engagement: {
+      likes: tweet.likeCount || 0,
+      comments: tweet.replyCount || 0,
+      shares: tweet.retweetCount || 0,
+      views: tweet.viewCount || 0,
+    },
+    postedAt: tweet.createdAt || '',
+  };
+}
+
 // =============================================================================
 // Node Definition
 // =============================================================================
@@ -198,8 +353,8 @@ async function searchTwitter(
 /**
  * Twitter Monitor Node
  *
- * Searches Twitter/X for posts matching keywords using TwitterAPI.io.
- * Requires `context.credentials.twitter.twitterApiIoKey` to be provided.
+ * Searches Twitter/X for posts matching keywords using TwitterAPI.io or Xquik.
+ * Requires `context.credentials.twitter.twitterApiIoKey` or `xquikApiKey`.
  *
  * @example
  * ```typescript
@@ -232,12 +387,14 @@ export const twitterMonitorNode = defineNode({
         };
       }
 
-      // Check for API key (prefer TwitterAPI.io key)
-      const apiKey = context.credentials?.twitter?.twitterApiIoKey;
-      if (!apiKey) {
+      const provider = getSearchProvider(
+        input.apiProvider || 'auto',
+        context.credentials?.twitter
+      );
+      if ('error' in provider) {
         return {
           success: false,
-          error: 'Twitter API key not configured. Please provide context.credentials.twitter.twitterApiIoKey.',
+          error: provider.error,
         };
       }
 
@@ -255,36 +412,23 @@ export const twitterMonitorNode = defineNode({
         lang: input.lang,
       });
 
-      // Search tweets
-      const response = await searchTwitter(apiKey, query, 'Latest');
+      const maxResults = input.maxResults || 50;
+      const response = provider.provider === 'xquik'
+        ? await searchXquik(provider.apiKey, query, 'Latest', maxResults, input.cursor)
+        : await searchTwitter(provider.apiKey, query, 'Latest', input.cursor);
 
-      // Transform to unified format
       const posts: TwitterPost[] = (response.tweets || [])
-        .slice(0, input.maxResults || 50)
-        .map((tweet) => ({
-          id: tweet.id,
-          platform: 'twitter' as const,
-          url: tweet.url,
-          text: tweet.text,
-          authorName: tweet.author.name,
-          authorHandle: tweet.author.userName,
-          authorUrl: `https://twitter.com/${tweet.author.userName}`,
-          authorFollowers: tweet.author.followers,
-          engagement: {
-            likes: tweet.likeCount,
-            comments: tweet.replyCount,
-            shares: tweet.retweetCount,
-            views: tweet.viewCount || 0,
-          },
-          postedAt: tweet.createdAt,
-        }));
+        .slice(0, maxResults)
+        .map((tweet) => provider.provider === 'xquik'
+          ? normalizeXquikPost(tweet as XquikTweet)
+          : normalizeTwitterApiPost(tweet as TwitterApiTweet));
 
       return {
         success: true,
         output: {
           posts,
           totalFound: posts.length,
-          hasMore: response.has_next_page,
+          hasMore: Boolean(response.has_next_page),
           cursor: response.next_cursor || undefined,
         },
       };
