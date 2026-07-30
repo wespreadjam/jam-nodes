@@ -371,7 +371,7 @@ Search Twitter/X for posts matching keywords.
 - **Estimated Duration:** 15s
 - **Capabilities:** supportsRerun
 - **Services:** Required: twitter
-- **Input:** keywords (required), excludeRetweets, minLikes, maxResults, lang, sinceDays, apiProvider (auto|twitterapi_io|xquik)
+- **Input:** keywords (required), excludeRetweets, minLikes, maxResults, cursor, lang, sinceDays, apiProvider (auto|twitterapi_io|xquik)
 - **Output:** posts (TwitterPost[]), totalFound, hasMore, cursor
 
 ### linkedin_monitor

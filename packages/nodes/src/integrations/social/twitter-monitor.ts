@@ -116,6 +116,8 @@ export const TwitterMonitorInputSchema = z.object({
   minLikes: z.number().optional(),
   /** Maximum number of results */
   maxResults: z.number().optional().default(50),
+  /** Cursor returned by a previous search */
+  cursor: z.string().min(1).optional(),
   /** Language filter (e.g., 'en') */
   lang: z.string().optional(),
   /** Search tweets from last N days */
@@ -199,11 +201,15 @@ function buildTwitterSearchQuery(
 async function searchTwitter(
   apiKey: string,
   query: string,
-  queryType: 'Latest' | 'Top' = 'Latest'
+  queryType: 'Latest' | 'Top' = 'Latest',
+  cursor?: string
 ): Promise<TwitterApiSearchResponse> {
   const url = new URL(`${TWITTERAPI_BASE_URL}/twitter/tweet/advanced_search`);
   url.searchParams.set('query', query);
   url.searchParams.set('queryType', queryType);
+  if (cursor) {
+    url.searchParams.set('cursor', cursor);
+  }
 
   const response = await fetchWithRetry(
     url.toString(),
@@ -228,12 +234,16 @@ async function searchXquik(
   apiKey: string,
   query: string,
   queryType: 'Latest' | 'Top',
-  limit: number
+  limit: number,
+  cursor?: string
 ): Promise<XquikSearchResponse> {
   const url = new URL(`${XQUIK_BASE_URL}/x/tweets/search`);
   url.searchParams.set('q', query);
   url.searchParams.set('queryType', queryType);
   url.searchParams.set('limit', String(limit));
+  if (cursor) {
+    url.searchParams.set('cursor', cursor);
+  }
 
   const response = await fetchWithRetry(
     url.toString(),
@@ -404,8 +414,8 @@ export const twitterMonitorNode = defineNode({
 
       const maxResults = input.maxResults || 50;
       const response = provider.provider === 'xquik'
-        ? await searchXquik(provider.apiKey, query, 'Latest', maxResults)
-        : await searchTwitter(provider.apiKey, query, 'Latest');
+        ? await searchXquik(provider.apiKey, query, 'Latest', maxResults, input.cursor)
+        : await searchTwitter(provider.apiKey, query, 'Latest', input.cursor);
 
       const posts: TwitterPost[] = (response.tweets || [])
         .slice(0, maxResults)

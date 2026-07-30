@@ -328,6 +328,7 @@ describe('twitter_monitor', () => {
       {
         keywords: ['jam nodes'],
         maxResults: 10,
+        cursor: 'xquik_cursor',
         apiProvider: 'xquik',
       },
       {
@@ -342,11 +343,46 @@ describe('twitter_monitor', () => {
     expect(url).toContain('https://xquik.com/api/v1/x/tweets/search?');
     expect(url).toContain('q=%28%22jam+nodes%22%29+-is%3Aretweet');
     expect(url).toContain('limit=10');
+    expect(url).toContain('cursor=xquik_cursor');
     const headers = init.headers as Record<string, string>;
     expect(headers['x-api-key']).toBe('xquik_key');
     expect(headers['xquik-api-contract']).toBe('2026-04-29');
     expect(result.output?.posts[0]?.authorHandle).toBe('jam');
     expect(result.output?.cursor).toBe('next_1');
+  });
+
+  it('continues a TwitterAPI.io search from the supplied cursor', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          tweets: [],
+          has_next_page: false,
+          next_cursor: '',
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await twitterMonitorNode.executor(
+      {
+        keywords: ['jam'],
+        cursor: 'twitter_cursor',
+        apiProvider: 'twitterapi_io',
+      },
+      {
+        ...baseContext,
+        credentials: { twitter: { twitterApiIoKey: 'twitter_key' } },
+      }
+    );
+
+    expect(result.success).toBe(true);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      'cursor=twitter_cursor'
+    );
   });
 
   it('uses Xquik automatically when it is the only search key', async () => {
