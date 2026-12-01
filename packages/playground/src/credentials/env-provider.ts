@@ -63,6 +63,7 @@ const ENV_VAR_MAPPINGS: Record<string, string[]> = {
   hubspot: ['JAM_HUBSPOT_API_KEY', 'HUBSPOT_API_KEY'],
   clearbit: ['JAM_CLEARBIT_API_KEY', 'CLEARBIT_API_KEY'],
   dropcontact: ['JAM_DROPCONTACT_API_KEY', 'DROPCONTACT_API_KEY'],
+  aimlapi: ['JAM_AIMLAPI_API_KEY', 'AIMLAPI_API_KEY'],
   discordbot: ['JAM_DISCORD_BOT_TOKEN', 'DISCORD_BOT_TOKEN'],
   discordwebhook: ['JAM_DISCORD_WEBHOOK_URL', 'DISCORD_WEBHOOK_URL'],
 };

@@ -84,6 +84,9 @@ export const NODE_SERVICE_REQUIREMENTS: Record<string, string[]> = {
   firecrawl_scrape: ['firecrawl'],
   firecrawl_crawl: ['firecrawl'],
   firecrawl_extract: ['firecrawl'],
+  aimlapi_web_search: ['aimlapi'],
+  aimlapi_read_page: ['aimlapi'],
+  aimlapi_screenshot: ['aimlapi'],
 };
 
 /**
