@@ -199,6 +199,28 @@ export {
   type WordPressUploadMediaOutput,
 } from './wordpress/index.js'
 
+// AI/ML API integrations
+export {
+  aimlapiWebSearchNode,
+  AimlapiWebSearchInputSchema,
+  AimlapiWebSearchOutputSchema,
+  type AimlapiWebSearchInput,
+  type AimlapiWebSearchOutput,
+  aimlapiReadPageNode,
+  AimlapiReadPageInputSchema,
+  AimlapiReadPageOutputSchema,
+  type AimlapiReadPageInput,
+  type AimlapiReadPageOutput,
+  aimlapiScreenshotNode,
+  AimlapiScreenshotInputSchema,
+  AimlapiScreenshotOutputSchema,
+  type AimlapiScreenshotInput,
+  type AimlapiScreenshotOutput,
+  AimlapiSearchResultSchema,
+  type AimlapiSearchResult,
+  aimlapiCredential,
+} from './aimlapi/index.js'
+
 // Apify integrations
 export {
   apifyRunActorNode,

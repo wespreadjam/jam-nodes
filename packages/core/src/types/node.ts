@@ -72,6 +72,10 @@ export interface NodeCredentials {
     username: string
     applicationPassword: string
   }
+  /** AI/ML API credentials (Toolbox at tools.aimlapi.com) */
+  aimlapi?: {
+    apiKey: string
+  }
   /** Apify API credentials */
   apify?: {
     apiToken: string
