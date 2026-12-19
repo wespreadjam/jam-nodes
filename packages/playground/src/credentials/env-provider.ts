@@ -48,6 +48,8 @@ const ENV_VAR_MAPPINGS: Record<string, string[]> = {
     'TWITTER_ACCESS_TOKEN',
     'JAM_TWITTER_BEARER_TOKEN',
     'TWITTER_BEARER_TOKEN',
+    'JAM_BLIPBIRD_API_KEY',
+    'BLIPBIRD_API_KEY',
     'JAM_TWITTERAPI_IO_KEY',
     'TWITTERAPI_IO_KEY',
     'JAM_TWITTER_CONSUMER_KEY',
@@ -80,6 +82,7 @@ function getFromEnv(name: string): Record<string, string> | null {
         if (name.toLowerCase() === 'twitter') {
           const accessToken = process.env['JAM_TWITTER_ACCESS_TOKEN'] || process.env['TWITTER_ACCESS_TOKEN'];
           const bearerToken = process.env['JAM_TWITTER_BEARER_TOKEN'] || process.env['TWITTER_BEARER_TOKEN'];
+          const blipbirdApiKey = process.env['JAM_BLIPBIRD_API_KEY'] || process.env['BLIPBIRD_API_KEY'];
           const twitterApiIoKey = process.env['JAM_TWITTERAPI_IO_KEY'] || process.env['TWITTERAPI_IO_KEY'];
           const refreshToken = process.env['JAM_TWITTER_REFRESH_TOKEN'] || process.env['TWITTER_REFRESH_TOKEN'];
           const clientId = process.env['JAM_TWITTER_CLIENT_ID'] || process.env['TWITTER_CLIENT_ID'];
@@ -91,6 +94,7 @@ function getFromEnv(name: string): Record<string, string> | null {
           const credentials: Record<string, string> = {};
           if (accessToken) credentials['accessToken'] = accessToken;
           if (bearerToken) credentials['bearerToken'] = bearerToken;
+          if (blipbirdApiKey) credentials['blipbirdApiKey'] = blipbirdApiKey;
           if (twitterApiIoKey) credentials['twitterApiIoKey'] = twitterApiIoKey;
           if (refreshToken) credentials['refreshToken'] = refreshToken;
           if (clientId) credentials['clientId'] = clientId;

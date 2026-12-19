@@ -145,3 +145,11 @@ ctx.evaluateJsonPath("$.user.email"); // "alice@example.com"
 ## License
 
 MIT
+
+## Restoring Twitter Monitor
+
+TwitterAPI.io discontinued search (HTTP 410). For paid live monitoring set
+`context.credentials.twitter.blipbirdApiKey` or use `JAM_BLIPBIRD_API_KEY`
+(`BLIPBIRD_API_KEY` also works) in the playground. A non-empty Blipbird key
+takes precedence for `twitter_monitor` only. The legacy key stays on its original
+host. OAuth and official Twitter actions are unchanged.

@@ -116,7 +116,8 @@ export const CREDENTIAL_SCHEMAS: Record<
     { name: 'refreshToken', label: 'Refresh Token', type: 'password' },
     { name: 'clientId', label: 'Client ID', type: 'text' },
     { name: 'clientSecret', label: 'Client Secret', type: 'password' },
-    { name: 'twitterApiIoKey', label: 'TwitterAPI.io Key', type: 'password' },
+    { name: 'blipbirdApiKey', label: 'Blipbird Key (monitor)', type: 'password' },
+    { name: 'twitterApiIoKey', label: 'TwitterAPI.io Key (legacy)', type: 'password' },
   ],
   linkedin: [{ name: 'accessToken', label: 'Access Token', type: 'password' }],
   reddit: [
