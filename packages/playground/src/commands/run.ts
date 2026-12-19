@@ -48,7 +48,7 @@ const NODE_CREDENTIAL_REQUIREMENTS: Record<
   twitter_monitor: [
     {
       service: 'twitter',
-      fields: [{ name: 'twitterApiIoKey', envVar: 'TWITTERAPI_IO_KEY' }],
+      fields: [{ name: 'blipbirdApiKey', envVar: 'BLIPBIRD_API_KEY' }],
     },
   ],
   twitter_create_tweet: [

@@ -6,6 +6,7 @@ import { fetchWithRetry } from '../../utils/http.js';
 // Constants
 // =============================================================================
 
+const BLIPBIRD_BASE_URL = 'https://api.blipbird.com';
 const TWITTERAPI_BASE_URL = 'https://api.twitterapi.io';
 
 // =============================================================================
@@ -161,14 +162,15 @@ function buildTwitterSearchQuery(
 }
 
 /**
- * Search Twitter using TwitterAPI.io
+ * Search Twitter using the configured read credential
  */
 async function searchTwitter(
+  baseUrl: string,
   apiKey: string,
   query: string,
   queryType: 'Latest' | 'Top' = 'Latest'
 ): Promise<TwitterApiSearchResponse> {
-  const url = new URL(`${TWITTERAPI_BASE_URL}/twitter/tweet/advanced_search`);
+  const url = new URL(`${baseUrl}/twitter/tweet/advanced_search`);
   url.searchParams.set('query', query);
   url.searchParams.set('queryType', queryType);
 
@@ -176,6 +178,7 @@ async function searchTwitter(
     url.toString(),
     {
       method: 'GET',
+      redirect: 'error',
       headers: {
         'X-API-Key': apiKey,
       },
@@ -184,11 +187,26 @@ async function searchTwitter(
   );
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Twitter API error: ${response.status} - ${errorText}`);
+    if (response.status === 410 && baseUrl === TWITTERAPI_BASE_URL) {
+      throw new Error('TwitterAPI.io discontinued search (410). Configure twitter.blipbirdApiKey.');
+    }
+    throw new Error(`Twitter API error: ${response.status}`);
   }
 
-  return response.json() as Promise<TwitterApiSearchResponse>;
+  const body = (await response.json()) as Partial<TwitterApiSearchResponse> & {
+    status?: string;
+    error?: unknown;
+    data?: Partial<TwitterApiSearchResponse>;
+  };
+  const tweets = body.tweets ?? body.data?.tweets;
+  if (body.error || body.status === 'error' || body.status === 'failed' || !Array.isArray(tweets)) {
+    throw new Error('Twitter search failed or returned an invalid response');
+  }
+  return {
+    tweets,
+    has_next_page: body.has_next_page ?? body.data?.has_next_page ?? false,
+    next_cursor: body.next_cursor ?? body.data?.next_cursor ?? '',
+  };
 }
 
 // =============================================================================
@@ -198,8 +216,8 @@ async function searchTwitter(
 /**
  * Twitter Monitor Node
  *
- * Searches Twitter/X for posts matching keywords using TwitterAPI.io.
- * Requires `context.credentials.twitter.twitterApiIoKey` to be provided.
+ * Searches Twitter/X for posts matching keywords.
+ * Use `context.credentials.twitter.blipbirdApiKey` for live monitoring.
  *
  * @example
  * ```typescript
@@ -232,12 +250,14 @@ export const twitterMonitorNode = defineNode({
         };
       }
 
-      // Check for API key (prefer TwitterAPI.io key)
-      const apiKey = context.credentials?.twitter?.twitterApiIoKey;
+      const twitter = context.credentials?.twitter;
+      const blipbirdKey = twitter?.blipbirdApiKey?.trim();
+      const apiKey = blipbirdKey || twitter?.twitterApiIoKey?.trim();
+      const baseUrl = blipbirdKey ? BLIPBIRD_BASE_URL : TWITTERAPI_BASE_URL;
       if (!apiKey) {
         return {
           success: false,
-          error: 'Twitter API key not configured. Please provide context.credentials.twitter.twitterApiIoKey.',
+          error: 'Twitter API key not configured. Please provide context.credentials.twitter.blipbirdApiKey.',
         };
       }
 
@@ -256,7 +276,7 @@ export const twitterMonitorNode = defineNode({
       });
 
       // Search tweets
-      const response = await searchTwitter(apiKey, query, 'Latest');
+      const response = await searchTwitter(baseUrl, apiKey, query, 'Latest');
 
       // Transform to unified format
       const posts: TwitterPost[] = (response.tweets || [])

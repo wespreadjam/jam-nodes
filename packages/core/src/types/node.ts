@@ -28,7 +28,9 @@ export interface NodeCredentials {
     expiresAt?: number;
     /** Official Twitter API v2 Bearer Token */
     bearerToken?: string
-    /** TwitterAPI.io API key (third-party, simpler) */
+    /** Paid X search for twitter_monitor only */
+    blipbirdApiKey?: string
+    /** Legacy TwitterAPI.io key */
     twitterApiIoKey?: string
     /** OAuth 1.0a Consumer Key (API Key) */
     consumerKey?: string
