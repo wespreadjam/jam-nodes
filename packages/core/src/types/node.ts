@@ -10,6 +10,10 @@ export interface NodeCredentials {
   apollo?: {
     apiKey: string
   }
+  /** FSOME API credentials */
+  fsome?: {
+    apiKey: string
+  }
   /** Firecrawl API credentials  */
   firecrawl?: {
     bearerToken?: string

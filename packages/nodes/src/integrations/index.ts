@@ -104,6 +104,31 @@ export {
   type SearchContactsOutput,
 } from './apollo/index.js'
 
+// FSOME integrations
+export {
+  fsomeSearchContactsNode,
+  FsomeSearchContactsInputSchema,
+  FsomeSearchContactsOutputSchema,
+  type FsomeSearchContactsInput,
+  type FsomeSearchContactsOutput,
+  fsomeSearchCompaniesNode,
+  FsomeSearchCompaniesInputSchema,
+  FsomeSearchCompaniesOutputSchema,
+  type FsomeSearchCompaniesInput,
+  type FsomeSearchCompaniesOutput,
+  fsomeEnrichContactNode,
+  FsomeEnrichContactInputSchema,
+  FsomeEnrichContactOutputSchema,
+  type FsomeEnrichContactInput,
+  type FsomeEnrichContactOutput,
+  fsomeSearchFundingRoundsNode,
+  FsomeSearchFundingRoundsInputSchema,
+  FsomeSearchFundingRoundsOutputSchema,
+  type FsomeSearchFundingRoundsInput,
+  type FsomeSearchFundingRoundsOutput,
+  fsomeCredential,
+} from './fsome/index.js'
+
 // Discord integrations
 export {
   discordSendMessageNode,
